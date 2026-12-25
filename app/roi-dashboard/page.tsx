@@ -45,8 +45,13 @@ type Firm = {
   profit_split_pct?: number | null;
 };
 
-const moneyFmt = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
+const moneyFmt = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const money = (v: number) => moneyFmt.format(v || 0);
+
+function formatDate(dateStr: string | null | undefined): string {
+  if (!dateStr) return "—";
+  return dateStr.split('T')[0];
+}
 
 export default function RoiDashboardPage() {
   const router = useRouter();
@@ -133,12 +138,8 @@ export default function RoiDashboardPage() {
 
   const subtitleText = kpiMode === "month" ? "Based on selected month" : "Based on lifetime totals";
 
-  const discipline = useMemo(() => {
-    const monthEntries = entries ?? [];
-    const evalCount = monthEntries.filter((e) => (e.category ?? "").toLowerCase().includes("evaluation")).length;
-    const resetCount = monthEntries.filter((e) => (e.category ?? "").toLowerCase().includes("reset")).length;
-    return { evalCount, resetCount };
-  }, [entries]);
+  // Note: Evaluations/Resets tracking moved to new account-based model (Jan 1, 2027+)
+  // See /lib/roi-calculations.ts for lifecycle metrics
 
   const recentEntries = useMemo(() => {
     const sorted = [...entries].sort((a, b) => {
@@ -356,17 +357,12 @@ export default function RoiDashboardPage() {
             <div style={{ fontSize: 11, color: "var(--muted)", marginTop: 6 }}>{subtitleText}</div>
           </div>
         ))}
-        <div className="card" style={{ padding: 16 }}>
-          <div style={{ fontSize: 12, color: "var(--muted)", fontWeight: 600 }}>Evaluations Purchased</div>
-          <div style={{ fontSize: 24, fontWeight: 700, marginTop: 8, color: "white" }}>{loading ? "—" : discipline.evalCount}</div>
-          <div style={{ fontSize: 11, color: "var(--muted)", marginTop: 6 }}>Based on selected month</div>
-        </div>
-        <div className="card" style={{ padding: 16 }}>
-          <div style={{ fontSize: 12, color: "var(--muted)", fontWeight: 600 }}>Reset Fees</div>
-          <div style={{ fontSize: 24, fontWeight: 700, marginTop: 8, color: "white" }}>{loading ? "—" : discipline.resetCount}</div>
-          <div style={{ fontSize: 11, color: "var(--muted)", marginTop: 6 }}>Based on selected month</div>
-        </div>
       </div>
+
+      <div style={{ marginTop: 12, padding: 12, background: "rgba(79, 163, 255, 0.08)", border: "1px solid rgba(79, 163, 255, 0.25)", borderRadius: 8, fontSize: 12, color: "var(--muted)" }}>
+        📊 <strong>Coming soon:</strong> Evaluation lifecycle tracking (evals purchased, resets, pass rate, funded rate) for accounts purchased from Jan 1, 2027. <Link href="/prop-accounts" style={{ color: "var(--accent)", textDecoration: "underline" }}>Manage accounts</Link>
+      </div>
+
       <div className="card" style={{ marginTop: 16, padding: 16 }}>
         <div style={{ fontWeight: 700, marginBottom: 10 }}>Performance by Firm</div>
         {loading ? (
@@ -423,7 +419,7 @@ export default function RoiDashboardPage() {
                   <div>
                     <div style={{ fontWeight: 600, fontSize: 13, color: "white" }}>{e.firm_name ?? "—"}</div>
                     <div style={{ color: "var(--muted)", fontSize: 12, marginTop: 4 }}>
-                      {e.entry_date ? new Date(e.entry_date).toLocaleDateString() : "—"} • {e.entry_type}
+                      {formatDate(e.entry_date)} • {e.entry_type}
                     </div>
                   </div>
                   <div style={{ textAlign: "right" }}>
@@ -461,7 +457,7 @@ export default function RoiDashboardPage() {
                 {entries.map((e) => (
                   <tr key={e.id} style={{ borderTop: "1px solid var(--border)" }}>
                     <td style={{ padding: "8px 6px" }}>{e.firm_name ?? "—"}</td>
-                    <td style={{ padding: "8px 6px" }}>{e.entry_date ? new Date(e.entry_date).toLocaleDateString() : "—"}</td>
+                    <td style={{ padding: "8px 6px" }}>{formatDate(e.entry_date)}</td>
                     <td style={{ padding: "8px 6px" }}>{e.entry_type}</td>
                     <td style={{ padding: "8px 6px" }}>{money(e.amount)}</td>
                     <td style={{ padding: "8px 6px" }}>{e.category ?? "—"}</td>
