@@ -7,8 +7,10 @@ import { calculateMetrics, calculateFunnel, calculateEV, getMonthRange, type Acc
 
 type AccountRow = Account & {
   id: string;
+  name?: string;
   account_name?: string;
   firm?: string | null;
+  firm_id?: string;
   firm_name: string;
   total_cost: number;
   total_payouts: number;
@@ -264,7 +266,7 @@ export default function RoiDashboardPageV2() {
                 {accounts.map((acc) => (
                   <tr key={acc.id} style={{ borderBottom: "1px solid var(--border)" }}>
                     <td style={{ padding: "12px" }}>{acc.firm_name}</td>
-                    <td style={{ padding: "12px", fontSize: 12, color: "var(--muted)" }}>{acc.account_name}</td>
+                    <td style={{ padding: "12px", fontSize: 12, color: "var(--muted)" }}>{acc.name}</td>
                     <td style={{ padding: "12px" }}>
                       <span style={{ padding: "4px 8px", borderRadius: 4, background: STATUS_COLORS[acc.status].bg, color: STATUS_COLORS[acc.status].text, fontSize: 11, fontWeight: 500 }}>
                         {STATUS_COLORS[acc.status].badge} {acc.status.replace("_", " ")}
