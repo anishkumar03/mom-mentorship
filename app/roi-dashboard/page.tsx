@@ -93,8 +93,11 @@ export default function RoiDashboardPageV2() {
   const firmFilter = firm !== "all" ? firm : null;
 
   const metrics = useMemo(() => calculateMetrics(accounts, resets, payouts, dateRange, firmFilter), [accounts, resets, payouts, dateRange, firmFilter]);
-  const funnel = useMemo(() => calculateFunnel(accounts, resets, payouts, dateRange || { startDate: "2027-01-01", endDate: "2027-12-31" }, firmFilter), [accounts, resets, payouts, dateRange, firmFilter]);
-  const ev = useMemo(() => calculateEV(accounts, resets, payouts, dateRange || { startDate: "2027-01-01", endDate: "2027-12-31" }, firmFilter), [accounts, resets, payouts, dateRange, firmFilter]);
+
+  // For funnel/EV: use full date range if in lifetime mode (null dateRange)
+  const funnelDateRange = dateRange || { startDate: "2000-01-01", endDate: "2099-12-31" };
+  const funnel = useMemo(() => calculateFunnel(accounts, resets, payouts, funnelDateRange, firmFilter), [accounts, resets, payouts, funnelDateRange, firmFilter]);
+  const ev = useMemo(() => calculateEV(accounts, resets, payouts, funnelDateRange, firmFilter), [accounts, resets, payouts, funnelDateRange, firmFilter]);
 
   const handleAddEval = async () => {
     if (!evalForm.firm || !evalForm.purchase_date || !evalForm.purchase_price) {

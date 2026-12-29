@@ -7,8 +7,8 @@ export type Account = {
   id: string;
   firm_id?: string;
   firm_name?: string;
-  purchase_date: string; // YYYY-MM-DD
-  purchase_price: number;
+  purchase_date?: string | null; // YYYY-MM-DD
+  purchase_price?: number | null;
   status: 'eval_active' | 'eval_failed' | 'passed' | 'funded' | 'closed';
   passed_date?: string | null;
   funded_date?: string | null;
