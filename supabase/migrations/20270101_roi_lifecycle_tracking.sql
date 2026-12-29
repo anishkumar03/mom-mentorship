@@ -17,13 +17,21 @@ ALTER TABLE prop_accounts
   ADD COLUMN IF NOT EXISTS notes TEXT;
 
 -- Add constraint for valid status values
-ALTER TABLE prop_accounts
-  ADD CONSTRAINT prop_accounts_status_check
-  CHECK (status IN ('eval_active', 'eval_failed', 'passed', 'funded', 'closed'))
-  NOT VALID;
+DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM information_schema.constraint_column_usage
+    WHERE table_name = 'prop_accounts' AND constraint_name = 'prop_accounts_status_check'
+  ) THEN
+    ALTER TABLE prop_accounts
+      ADD CONSTRAINT prop_accounts_status_check
+      CHECK (status IN ('eval_active', 'eval_failed', 'passed', 'funded', 'closed'))
+      NOT VALID;
 
--- Validate existing rows
-ALTER TABLE prop_accounts VALIDATE CONSTRAINT prop_accounts_status_check;
+    ALTER TABLE prop_accounts VALIDATE CONSTRAINT prop_accounts_status_check;
+  END IF;
+END
+$$;
 
 -- Create account_resets table for tracking reset attempts
 CREATE TABLE IF NOT EXISTS account_resets (
@@ -50,12 +58,21 @@ CREATE TABLE IF NOT EXISTS account_payouts (
   created_at TIMESTAMPTZ DEFAULT now()
 );
 
-ALTER TABLE account_payouts
-  ADD CONSTRAINT account_payouts_status_check
-  CHECK (status IN ('requested', 'paid', 'denied'))
-  NOT VALID;
+DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM information_schema.constraint_column_usage
+    WHERE table_name = 'account_payouts' AND constraint_name = 'account_payouts_status_check'
+  ) THEN
+    ALTER TABLE account_payouts
+      ADD CONSTRAINT account_payouts_status_check
+      CHECK (status IN ('requested', 'paid', 'denied'))
+      NOT VALID;
 
-ALTER TABLE account_payouts VALIDATE CONSTRAINT account_payouts_status_check;
+    ALTER TABLE account_payouts VALIDATE CONSTRAINT account_payouts_status_check;
+  END IF;
+END
+$$;
 
 CREATE INDEX IF NOT EXISTS account_payouts_account_id_idx ON account_payouts(account_id);
 CREATE INDEX IF NOT EXISTS account_payouts_payout_date_idx ON account_payouts(payout_date);
@@ -71,12 +88,21 @@ CREATE TABLE IF NOT EXISTS account_status_history (
   created_at TIMESTAMPTZ DEFAULT now()
 );
 
-ALTER TABLE account_status_history
-  ADD CONSTRAINT account_status_history_status_check
-  CHECK (status IN ('eval_active', 'eval_failed', 'passed', 'funded', 'closed'))
-  NOT VALID;
+DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM information_schema.constraint_column_usage
+    WHERE table_name = 'account_status_history' AND constraint_name = 'account_status_history_status_check'
+  ) THEN
+    ALTER TABLE account_status_history
+      ADD CONSTRAINT account_status_history_status_check
+      CHECK (status IN ('eval_active', 'eval_failed', 'passed', 'funded', 'closed'))
+      NOT VALID;
 
-ALTER TABLE account_status_history VALIDATE CONSTRAINT account_status_history_status_check;
+    ALTER TABLE account_status_history VALIDATE CONSTRAINT account_status_history_status_check;
+  END IF;
+END
+$$;
 
 CREATE INDEX IF NOT EXISTS account_status_history_account_id_idx ON account_status_history(account_id);
 CREATE INDEX IF NOT EXISTS account_status_history_changed_date_idx ON account_status_history(changed_date);
