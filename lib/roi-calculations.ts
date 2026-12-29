@@ -109,15 +109,14 @@ export function calculateMetrics(
   resets: Reset[],
   payouts: Payout[],
   dateRange: DateRange | null = null,
-  firmFilter: string | null = null,
-  minPurchaseDate: string = '2027-01-01' // Only count purchases from Jan 1, 2027 for lifecycle metrics
+  firmFilter: string | null = null
 ): Metrics {
   // Filter accounts
   const filtered = accounts.filter(a => {
     if (firmFilter && a.firm_id !== firmFilter) return false;
     if (a.is_carried_over) return false; // Exclude carried over for lifecycle counts
+    if (!a.purchase_date) return false; // Skip accounts with no purchase date
     if (dateRange && !isInRange(a.purchase_date, dateRange)) return false;
-    if (a.purchase_date < minPurchaseDate) return false;
     return true;
   });
 
@@ -192,13 +191,12 @@ export function calculateFunnel(
   resets: Reset[],
   payouts: Payout[],
   dateRange: DateRange,
-  firmFilter: string | null = null,
-  minPurchaseDate: string = '2027-01-01'
+  firmFilter: string | null = null
 ): Funnel {
   // Filter accounts purchased in range
   const purchased = accounts.filter(a => {
     if (a.is_carried_over) return false;
-    if (a.purchase_date < minPurchaseDate) return false;
+    if (!a.purchase_date) return false;
     if (firmFilter && a.firm_id !== firmFilter) return false;
     return isInRange(a.purchase_date, dateRange);
   });
@@ -237,13 +235,12 @@ export function calculateEV(
   resets: Reset[],
   payouts: Payout[],
   dateRange: DateRange,
-  firmFilter: string | null = null,
-  minPurchaseDate: string = '2027-01-01'
+  firmFilter: string | null = null
 ): EVMetrics {
   // Filter accounts purchased in range (same as funnel)
   const purchased = accounts.filter(a => {
     if (a.is_carried_over) return false;
-    if (a.purchase_date < minPurchaseDate) return false;
+    if (!a.purchase_date) return false;
     if (firmFilter && a.firm_id !== firmFilter) return false;
     return isInRange(a.purchase_date, dateRange);
   });
