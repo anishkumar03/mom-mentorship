@@ -56,7 +56,6 @@ export default function RoiDashboardPageV2() {
     setLoading(true);
     try {
       const query = new URLSearchParams();
-      if (month && kpiMode === "month") query.set("month", month);
       if (firm && firm !== "all") query.set("firm_id", firm);
       if (status && status !== "all") query.set("status", status);
 

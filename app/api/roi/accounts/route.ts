@@ -28,16 +28,8 @@ export async function GET(req: Request) {
     query = query.eq("status", status);
   }
 
-  if (month) {
-    const [year, monthNum] = month.split("-").map(Number);
-    const start = new Date(year, monthNum - 1, 1);
-    const end = new Date(year, monthNum, 0);
-    const startStr = start.toISOString().split("T")[0];
-    const endStr = end.toISOString().split("T")[0];
-    query = query
-      .gte("purchase_date", startStr)
-      .lte("purchase_date", endStr);
-  }
+  // Don't filter accounts by month - show all accounts regardless of purchase date
+  // Month filtering only applies to KPI metrics calculations
 
   const { data, error } = await query;
 
