@@ -102,17 +102,20 @@ export default function RoiDashboardPageV2() {
     }
 
     try {
+      const payload = {
+        firm: evalForm.firm,
+        account_name: evalForm.account_name || `Eval`,
+        purchase_date: evalForm.purchase_date,
+        purchase_price: Number(evalForm.purchase_price),
+        quantity: Number(evalForm.quantity),
+        notes: evalForm.notes
+      };
+      console.log("Sending payload:", payload);
+
       const res = await fetch("/api/roi/accounts", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          firm: evalForm.firm,
-          account_name: evalForm.account_name || `Eval`,
-          purchase_date: evalForm.purchase_date,
-          purchase_price: Number(evalForm.purchase_price),
-          quantity: Number(evalForm.quantity),
-          notes: evalForm.notes
-        })
+        body: JSON.stringify(payload)
       });
 
       const json = await res.json();
