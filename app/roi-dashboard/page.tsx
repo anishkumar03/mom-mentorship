@@ -56,8 +56,7 @@ export default function RoiDashboardPageV2() {
     setLoading(true);
     try {
       const query = new URLSearchParams();
-      // Don't filter accounts by month - we want all accounts to show regardless of purchase date
-      // Month filtering only applies to KPI metrics calculations
+      if (month && kpiMode === "month") query.set("month", month);
       if (firm && firm !== "all") query.set("firm_id", firm);
       if (status && status !== "all") query.set("status", status);
 
