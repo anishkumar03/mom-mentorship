@@ -103,7 +103,7 @@ export default function RoiDashboardPageV2() {
 
     try {
       const payload = {
-        firm: evalForm.firm,
+        firm_id: evalForm.firm,
         account_name: evalForm.account_name || `Eval`,
         purchase_date: evalForm.purchase_date,
         purchase_price: Number(evalForm.purchase_price),
