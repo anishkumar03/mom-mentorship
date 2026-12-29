@@ -73,13 +73,14 @@ export type EVMetrics = {
   hasSmallSample: boolean;
 };
 
-function parseDate(dateStr: string): Date {
+function parseDate(dateStr: string | null | undefined): Date {
+  if (!dateStr) return new Date(0); // Return epoch for null/undefined dates
   const [y, m, d] = dateStr.split('-').map(Number);
   return new Date(y, m - 1, d);
 }
 
-function isInRange(dateStr: string, range: DateRange | null): boolean {
-  if (!range) return true;
+function isInRange(dateStr: string | null | undefined, range: DateRange | null): boolean {
+  if (!range || !dateStr) return true;
   const d = parseDate(dateStr);
   const start = parseDate(range.startDate);
   const end = parseDate(range.endDate);
