@@ -97,29 +97,37 @@ export default function RoiDashboardPageV2() {
 
   const handleAddEval = async () => {
     if (!evalForm.firm || !evalForm.purchase_date || !evalForm.purchase_price) {
-      alert("Fill all required fields");
+      alert("Fill all required fields: Firm, Purchase Date, Purchase Price");
       return;
     }
 
-    const res = await fetch("/api/roi/accounts", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        firm: evalForm.firm,
-        account_name: evalForm.account_name || `Eval`,
-        purchase_date: evalForm.purchase_date,
-        purchase_price: Number(evalForm.purchase_price),
-        quantity: Number(evalForm.quantity),
-        notes: evalForm.notes
-      })
-    });
+    try {
+      const res = await fetch("/api/roi/accounts", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          firm: evalForm.firm,
+          account_name: evalForm.account_name || `Eval`,
+          purchase_date: evalForm.purchase_date,
+          purchase_price: Number(evalForm.purchase_price),
+          quantity: Number(evalForm.quantity),
+          notes: evalForm.notes
+        })
+      });
 
-    if (res.ok) {
-      setAddEvalModal(false);
-      setEvalForm({ firm: "", account_name: "", purchase_date: "", purchase_price: "", quantity: "1", notes: "" });
-      loadAll();
-    } else {
-      alert("Failed to add evaluation");
+      const json = await res.json();
+
+      if (res.ok) {
+        setAddEvalModal(false);
+        setEvalForm({ firm: "", account_name: "", purchase_date: "", purchase_price: "", quantity: "1", notes: "" });
+        loadAll();
+      } else {
+        alert(`Failed to add evaluation: ${json.error || "Unknown error"}`);
+        console.error("API Error:", json);
+      }
+    } catch (err) {
+      alert(`Error: ${err instanceof Error ? err.message : "Failed to add evaluation"}`);
+      console.error("Fetch Error:", err);
     }
   };
 
