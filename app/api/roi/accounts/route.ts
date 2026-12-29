@@ -17,12 +17,11 @@ export async function GET(req: Request) {
 
   let query = supabase
     .from("prop_accounts")
-    .select("*, prop_firms(name)")
+    .select("*")
     .order("purchase_date", { ascending: false });
 
   if (firmId && firmId !== "all") {
-    // Note: prop_accounts has 'firm' field (TEXT), not firm_id
-    query = query.eq("firm", firmId);
+    query = query.eq("firm_id", firmId);
   }
 
   if (status && status !== "all") {
@@ -45,6 +44,15 @@ export async function GET(req: Request) {
   if (error) {
     return NextResponse.json({ error: error.message }, { status: 400 });
   }
+
+  // Get firm names
+  const { data: firmsData } = await supabase
+    .from("prop_firms")
+    .select("id, name");
+  const firmMap: Record<string, string> = {};
+  (firmsData ?? []).forEach((f: any) => {
+    firmMap[f.id] = f.name;
+  });
 
   // Enrich with totals
   const enriched = await Promise.all(
@@ -74,7 +82,7 @@ export async function GET(req: Request) {
 
       return {
         ...account,
-        firm_name: account.prop_firms?.name || account.firm || "Unknown",
+        firm_name: firmMap[account.firm_id] || "Unknown",
         total_cost: totalCost,
         total_payouts: payoutTotal,
         reset_total: resetTotal,
@@ -91,7 +99,7 @@ export async function POST(req: Request) {
   const body = await req.json();
 
   const {
-    firm,
+    firm_id,
     account_name,
     purchase_date,
     purchase_price,
@@ -100,19 +108,19 @@ export async function POST(req: Request) {
     notes
   } = body;
 
-  if (!firm || !purchase_date || purchase_price === undefined) {
+  if (!firm_id || !purchase_date || purchase_price === undefined) {
     return NextResponse.json(
-      { error: "Missing required fields: firm, purchase_date, purchase_price" },
+      { error: "Missing required fields: firm_id, purchase_date, purchase_price" },
       { status: 400 }
     );
   }
 
   const accounts = [];
   for (let i = 0; i < quantity; i++) {
-    const name = quantity > 1 ? `${account_name} #${i + 1}` : account_name;
+    const accountName = quantity > 1 ? `${account_name} #${i + 1}` : account_name;
     accounts.push({
-      account_name: name,
-      firm,
+      name: accountName,
+      firm_id,
       purchase_date,
       purchase_price: Number(purchase_price),
       status: "eval_active",
