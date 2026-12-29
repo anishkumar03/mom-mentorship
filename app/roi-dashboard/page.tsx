@@ -92,7 +92,11 @@ export default function RoiDashboardPageV2() {
   const dateRange = kpiMode === "month" && month ? getMonthRange(Number(month.split("-")[0]), Number(month.split("-")[1])) : null;
   const firmFilter = firm !== "all" ? firm : null;
 
-  const metrics = useMemo(() => calculateMetrics(accounts, resets, payouts, dateRange, firmFilter), [accounts, resets, payouts, dateRange, firmFilter]);
+  const metrics = useMemo(() => {
+    console.log("calculateMetrics input:", { accountsCount: accounts.length, resetsCount: resets.length, payoutsCount: payouts.length, dateRange, firmFilter });
+    console.log("Sample account:", accounts[0]);
+    return calculateMetrics(accounts, resets, payouts, dateRange, firmFilter);
+  }, [accounts, resets, payouts, dateRange, firmFilter]);
 
   // For funnel/EV: use full date range if in lifetime mode (null dateRange)
   const funnelDateRange = dateRange || { startDate: "2000-01-01", endDate: "2099-12-31" };
